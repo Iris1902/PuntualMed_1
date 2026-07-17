@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: puntualmed-api
+    runtime: docker
+    rootDir: backend
+    plan: starter
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      - key: ZHIPU_API_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+  - type: worker
+    name: puntualmed-worker
+    runtime: docker
+    rootDir: backend
+    dockerCommand: python -m app.worker
+    plan: starter
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      - key: ZHIPU_API_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false

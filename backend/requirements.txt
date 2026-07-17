@@ -1,0 +1,12 @@
+apscheduler
+boto3
+fastapi
+httpx
+psycopg[binary]
+pydantic
+pydantic-settings
+python-jose[cryptography]
+python-multipart
+sqlalchemy
+uvicorn[standard]
+openai

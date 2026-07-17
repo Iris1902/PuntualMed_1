@@ -1,50 +1,71 @@
-# Welcome to your Expo app 👋
+# PuntualMed
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicacion de recordatorios medicos para personas con Alzheimer y sus familiares.
 
-## Get started
+## Arquitectura
 
-1. Install dependencies
+- App movil: React Native + Expo + TypeScript.
+- Backend: monolito modular FastAPI en `backend/app`.
+- Worker: APScheduler en `backend/app/worker.py`, desplegado como Background Worker separado.
+- Base de datos: PostgreSQL Supabase.
+- Storage: Supabase Storage compatible S3 para fotos de confirmacion.
+- Auth: Supabase Auth y JWT.
+- IA: `AIProvider` con implementacion Zhipu GLM en `backend/app/services/ai_provider.py`.
+- Notificaciones: Expo Push y Telegram Bot API.
 
-   ```bash
-   npm install
-   ```
+## Modulos backend
 
-2. Start the app
+- `users`: perfil, familiar, push token y chat id de Telegram.
+- `meds`: CRUD de medicamentos y OCR de receta.
+- `reminders`: tomas programadas y confirmacion con foto.
+- `symptoms`: registro de sintomas inusuales.
+- `calendar`: adherencia diaria agregada.
+- `ai`: chat, resumen de adherencia y analisis de sintomas.
+- `telegram`: webhook `/start <user_id>` para vincular al familiar.
 
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Comandos
 
 ```bash
-npm run reset-project
+npm install
+npm run start
+npm run lint
+npx tsc --noEmit
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+```bash
+cd backend
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+python -m app.worker
+```
 
-## Learn more
+## Variables
 
-To learn more about developing your project with Expo, look at the following resources:
+La app movil usa:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+EXPO_PUBLIC_API_URL=http://localhost:8000
+```
 
-## Join the community
+El backend usa `backend/.env.example` como base:
 
-Join our community of developers creating universal apps.
+```bash
+DATABASE_URL=postgresql+psycopg://...
+SUPABASE_JWT_SECRET=...
+SUPABASE_STORAGE_BUCKET=intake-photos
+SUPABASE_S3_ENDPOINT=...
+SUPABASE_S3_ACCESS_KEY=...
+SUPABASE_S3_SECRET_KEY=...
+ZHIPU_API_KEY=...
+TELEGRAM_BOT_TOKEN=...
+MISSED_GRACE_MINUTES=30
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Despliegue
+
+`render.yaml` define dos servicios:
+
+- `puntualmed-api`: Web Service Docker ejecutando FastAPI.
+- `puntualmed-worker`: Background Worker Docker ejecutando `python -m app.worker`.
+
+Ambos servicios deben compartir las variables de Supabase, Zhipu y Telegram.
